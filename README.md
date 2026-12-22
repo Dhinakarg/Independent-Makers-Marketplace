@@ -14,3 +14,4 @@ A backend API where independent makers (sellers) list handmade products and shop
 - **Fulfilment & notifications**: Order transitions (`Placed` → `Shipped`) with in-app notifications and preserved checkout unit prices
 - **Lifecycle rules**: Listings (`Draft`, `Published`, `Archived`) preserving order history
 - **Verification & packaging**: Integration tests (including concurrency and rollback cases), OpenAPI/Postman docs, Docker, and CI
+
