@@ -1,0 +1,42 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### VS Code ###
+.vscode/
+
+### Mac / Windows / Linux ###
+.DS_Store
+Thumbs.db
+desktop.ini
+
+### Environment & secrets ###
+.env
+*.env.local
+application-local.yml
+application-local.properties
+
+### Logs & uploads ###
+logs/
+*.log
+uploads/
