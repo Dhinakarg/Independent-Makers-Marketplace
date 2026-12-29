@@ -2,27 +2,28 @@ package edu.sst.independentmakersmarketplace.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public class SellerProfileCreateRequest {
 
     @NotBlank(message = "Shop name is required")
-    @Size(max = 120, message = "Shop name must be at most 120 characters")
+    @Size(min = 2, max = 100, message = "Shop name must be between 2 and 100 characters")
     private String shopName;
 
     @NotBlank(message = "Email is required")
     @Email(message = "Email must be valid")
-    @Size(max = 255, message = "Email must be at most 255 characters")
+    @Size(max = 254, message = "Email must be at most 254 characters")
     private String email;
 
     @NotBlank(message = "Description is required")
-    @Size(max = 1000, message = "Description must be at most 1000 characters")
+    @Size(min = 5, max = 1000, message = "Description must be between 5 and 1000 characters")
     private String description;
 
-    @NotEmpty(message = "At least one category is required")
-    private List<@NotBlank(message = "Category cannot be blank") String> categories;
+    @NotNull(message = "Categories array is required")
+    @Size(max = 10, message = "At most 10 categories are allowed")
+    private List<@NotBlank(message = "Category cannot be blank") @Size(min = 1, max = 40, message = "Category must be between 1 and 40 characters") String> categories;
 
     public SellerProfileCreateRequest() {
     }
@@ -59,4 +60,3 @@ public class SellerProfileCreateRequest {
         this.categories = categories;
     }
 }
-

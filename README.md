@@ -4,9 +4,9 @@ Spring Boot REST API for managing seller profiles and their handmade product lis
 
 ## Setup
 
-Requires Java 17+ and PostgreSQL (default DB name: `makers_marketplace`).
+Requires Java 17+ and PostgreSQL (default DB: `makers_marketplace`).
 
-Set your DB credentials as env vars if they differ from the defaults in `src/main/resources/application.properties`:
+Set DB credentials via env vars if they differ from `src/main/resources/application.properties`:
 
 ```powershell
 $env:DB_URL="jdbc:postgresql://localhost:5432/makers_marketplace"
@@ -23,30 +23,18 @@ Run the app or tests:
 
 ## Endpoints
 
-- **Seller profiles (`/api/profiles`):** `POST`, `GET`, `GET /{id}`, `PUT /{id}`, `PATCH /{id}`, `GET /search?tag=...`
-- **Listings (`/api/listings`):** `POST`, `GET`, `GET /{id}`, `PUT /{id}`, `PATCH /{id}`, `GET /search?tag=...`, `GET /by-owner/{ownerId}`
+- **Seller profiles (`/api/profiles`):** `POST`, `GET` (paged), `GET /{id}`, `PUT /{id}`, `PATCH /{id}`, `GET /search?tag=...` (paged)
+- **Listings (`/api/listings`):** `POST`, `GET` (paged), `GET /{id}`, `PUT /{id}`, `PATCH /{id}`, `GET /search?tag=...` (paged), `GET /by-owner/{ownerId}` (paged)
 
-Returns `201` on create, `200` on read/update (`[]` when empty), `400` on invalid input, `404` on missing record/owner, and `409` on duplicate email.
+All collection endpoints accept `page` (default `0`, min `0`) and `size` (default `10`, range `1–100`), sorted by `id` ascending, and return `{ content, page, size, totalElements, totalPages, first, last }`.
 
-Example flow:
+## Validation & Error Handling
 
-```json
-POST /api/profiles
-{ "shopName": "Clay Studio", "email": "clay@example.test", "description": "Makes ceramic kitchenware", "categories": ["ceramics"] }
-
-POST /api/listings
-{ "name": "Glazed tea mug", "description": "Handmade blue stoneware mug", "tags": ["drinkware"], "ownerId": 1 }
-```
-
-## DTO & Update Notes
-
-- Controllers use separate `CreateRequest`, `ReplaceRequest`, `PatchRequest`, and `Response` DTOs; entities stay in the service/repository layers.
-- `PUT` replaces all editable fields while keeping the generated ID.
-- `PATCH` updates only non-null fields. Explicit `null` leaves the existing value as-is; blank non-null strings or empty tag/category lists return `400`.
-- Emails are checked case-insensitively (`409` on conflict, allowed if unchanged for the same record).
+- Shop/product names: required, `2–100` chars after trimming; descriptions: `5–1000` chars; email: valid, max `254` chars; tags/categories: `0–10` items (`1–40` chars each after trimming).
+- `PATCH` rejects explicit `null` for required fields (`400`), allows `[]` to clear tags/categories, preserves omitted fields, and treats `{}` as a valid no-op.
+- Errors use a consistent JSON format `{ status, message, path, errors }` via `GlobalExceptionHandler` (`400`, `404`, `409`, `405`, `415`, and safe `500` `"Internal server error"`).
 
 ## Verification
 
-- Postman collection: `postman/independent-makers-marketplace-lab02.postman_collection.json`
-- Unit tests (`.\mvnw.cmd test`): 11/11 passed.
-- Verified live against PostgreSQL 19: CRUD, mixed-case exact tag search, empty results (`[]`), `400`/`404`/`409` errors, `PUT`, `PATCH` with explicit `null`, owner lookups, and persistence across app restart.
+- Postman collections: `postman/independent-makers-marketplace-lab02.postman_collection.json` and `postman/independent-makers-marketplace-lab03.postman_collection.json`
+- Run `.\mvnw.cmd test` for unit tests (`SellerProfileServiceTest`, `ProductServiceTest`) and MVC error/validation tests (`GlobalExceptionHandlerTest`).

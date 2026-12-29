@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "Independent Makers Marketplace - Lab 03",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "profileId", "value": "1" },
+    { "key": "listingId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Seller Profiles",
+      "item": [
+        {
+          "name": "Create Clay Studio (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"shopName\": \"Clay Studio\",\n  \"email\": \"clay@example.test\",\n  \"description\": \"Makes ceramic kitchenware\",\n  \"categories\": [\"ceramics\"]\n}" },
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        },
+        {
+          "name": "Create Invalid Profile (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"shopName\": \"A\",\n  \"email\": \"not-an-email\",\n  \"description\": \"hi\",\n  \"categories\": []\n}" },
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        },
+        {
+          "name": "Create Duplicate Email (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"shopName\": \"Clay Copy\",\n  \"email\": \"CLAY@example.test\",\n  \"description\": \"Duplicate email check\",\n  \"categories\": [\"ceramics\"]\n}" },
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        },
+        {
+          "name": "List Profiles Paged (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles?page=0&size=10" }
+        },
+        {
+          "name": "List Profiles Out of Range (200 empty)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles?page=99&size=10" }
+        },
+        {
+          "name": "List Profiles Invalid Paging (400)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles?page=-1&size=101" }
+        },
+        {
+          "name": "Get Profile Invalid ID (400)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/0" }
+        },
+        {
+          "name": "Get Missing Profile (404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/9999" }
+        },
+        {
+          "name": "Replace Profile (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"shopName\": \"Clay Studio\",\n  \"email\": \"clay@example.test\",\n  \"description\": \"Wheel-thrown ceramic kitchenware\",\n  \"categories\": [\"ceramics\", \"tableware\"]\n}" },
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Patch Profile Empty No-op (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Patch Profile Explicit Null Email (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": null\n}" },
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Patch Profile Clear Categories (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"categories\": []\n}" },
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Search Profiles Ceramics Paged (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/search?tag=CeRaMiCs&page=0&size=10" }
+        },
+        {
+          "name": "Search Profiles Missing Tag (400)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/search" }
+        },
+        {
+          "name": "Search Profiles No Match (200 empty page)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/search?tag=woodwork&page=0&size=10" }
+        }
+      ]
+    },
+    {
+      "name": "Product Listings",
+      "item": [
+        {
+          "name": "Create Glazed Tea Mug (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Glazed tea mug\",\n  \"description\": \"Handmade blue stoneware mug\",\n  \"tags\": [\"drinkware\"],\n  \"ownerId\": {{profileId}}\n}" },
+            "url": "{{baseUrl}}/api/listings"
+          }
+        },
+        {
+          "name": "Create Listing Unknown Owner (404)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Orphan bowl\",\n  \"description\": \"Valid description here\",\n  \"tags\": [\"bowls\"],\n  \"ownerId\": 9999\n}" },
+            "url": "{{baseUrl}}/api/listings"
+          }
+        },
+        {
+          "name": "Create Listing Malformed JSON (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{broken" },
+            "url": "{{baseUrl}}/api/listings"
+          }
+        },
+        {
+          "name": "List Listings Paged (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings?page=0&size=10" }
+        },
+        {
+          "name": "Get Listing by ID (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/{{listingId}}" }
+        },
+        {
+          "name": "Replace Listing (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Glazed tea mug\",\n  \"description\": \"Blue stoneware mug with matte rim\",\n  \"tags\": [\"drinkware\", \"stoneware\"],\n  \"ownerId\": {{profileId}}\n}" },
+            "url": "{{baseUrl}}/api/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "Patch Listing Name (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Cobalt tea mug\"\n}" },
+            "url": "{{baseUrl}}/api/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "Search Listings Mixed-Case Paged (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/search?tag=DRINKWARE&page=0&size=10" }
+        },
+        {
+          "name": "List by Existing Owner Paged (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}?page=0&size=10" }
+        },
+        {
+          "name": "List by Unknown Owner (404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/by-owner/9999?page=0&size=10" }
+        }
+      ]
+    }
+  ]
+}
+

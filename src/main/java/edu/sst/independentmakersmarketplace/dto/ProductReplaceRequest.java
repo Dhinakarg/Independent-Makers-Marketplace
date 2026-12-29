@@ -1,7 +1,6 @@
 package edu.sst.independentmakersmarketplace.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -10,15 +9,16 @@ import java.util.List;
 public class ProductReplaceRequest {
 
     @NotBlank(message = "Product name is required")
-    @Size(max = 150, message = "Product name must be at most 150 characters")
+    @Size(min = 2, max = 100, message = "Product name must be between 2 and 100 characters")
     private String name;
 
     @NotBlank(message = "Description is required")
-    @Size(max = 1000, message = "Description must be at most 1000 characters")
+    @Size(min = 5, max = 1000, message = "Description must be between 5 and 1000 characters")
     private String description;
 
-    @NotEmpty(message = "At least one tag is required")
-    private List<@NotBlank(message = "Tag cannot be blank") String> tags;
+    @NotNull(message = "Tags array is required")
+    @Size(max = 10, message = "At most 10 tags are allowed")
+    private List<@NotBlank(message = "Tag cannot be blank") @Size(min = 1, max = 40, message = "Tag must be between 1 and 40 characters") String> tags;
 
     @NotNull(message = "Owner ID is required")
     @Positive(message = "Owner ID must be positive")
@@ -59,4 +59,3 @@ public class ProductReplaceRequest {
         this.ownerId = ownerId;
     }
 }
-
